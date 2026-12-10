@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case File — NEET Prep Console</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --ink:#101B22;
+  --paper:#ECE7D8;
+  --paper-dim:#DDD6C0;
+  --ink-soft:#4B5A5F;
+  --cream:#F1ECDD;
+  --red:#A63D40;
+  --green:#3F6B4F;
+  --amber:#B9822E;
+  --blue:#3A6EA5;
+  --line: rgba(241,236,221,0.14);
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--ink);
+  color:var(--cream);
+  font-family:'IBM Plex Sans', sans-serif;
+  line-height:1.5;
+}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px 90px;}
+h1,h2,h3{font-family:'Fraunces', serif; margin:0; letter-spacing:-0.01em;}
+.eyebrow{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:0.18em;color:var(--red);text-transform:uppercase;margin-bottom:12px;}
+
+header.top{padding:48px 0 30px;border-bottom:1px solid var(--line);}
+header.top h1{font-size:clamp(28px,4.5vw,44px);font-weight:600;}
+header.top p{margin-top:12px;color:#B9C2C4;max-width:60ch;font-size:15px;}
+
+.dash{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:36px 0;border-bottom:1px solid var(--line);}
+.card{background:var(--paper);color:var(--ink);border-radius:6px;padding:22px;}
+.card .tag{font-family:'IBM Plex Mono', monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-soft);}
+.card h3{font-size:19px;margin-top:4px;}
+
+.pomo-display{font-family:'IBM Plex Mono', monospace;font-size:54px;font-weight:600;margin:14px 0 6px;letter-spacing:-0.02em;}
+.pomo-phase{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-soft);}
+.pomo-phase.work{color:var(--blue);}
+.pomo-phase.short_break{color:var(--green);}
+.pomo-phase.long_break{color:var(--amber);}
+.pomo-controls{display:flex;gap:8px;margin-top:16px;}
+.btn{
+  font-family:'IBM Plex Sans', sans-serif;font-size:13px;font-weight:500;
+  padding:9px 16px;border:none;border-radius:4px;cursor:pointer;background:var(--ink);color:var(--cream);
+}
+.btn:hover{opacity:0.88;}
+.btn.secondary{background:transparent;border:1px solid var(--ink-soft);color:var(--ink);}
+.pomo-meta{margin-top:14px;display:flex;gap:20px;font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--ink-soft);}
+.pomo-settings{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;}
+.pomo-settings label{font-size:11px;font-family:'IBM Plex Mono', monospace;color:var(--ink-soft);display:block;margin-bottom:3px;}
+.pomo-settings input{
+  width:56px;padding:5px 6px;border:1px solid var(--paper-dim);border-radius:4px;
+  font-family:'IBM Plex Mono', monospace;font-size:13px;background:#fff;
+}
+
+.count-value{font-family:'IBM Plex Mono', monospace;font-size:44px;font-weight:600;margin:10px 0 2px;}
+.count-sub{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--ink-soft);}
+.count-row{display:flex;align-items:center;gap:14px;margin-top:16px;flex-wrap:wrap;}
+.count-row label{font-size:11px;font-family:'IBM Plex Mono', monospace;color:var(--ink-soft);display:block;margin-bottom:3px;}
+.count-row input[type="date"]{
+  padding:6px 8px;border:1px solid var(--paper-dim);border-radius:4px;
+  font-family:'IBM Plex Mono', monospace;font-size:13px;background:#fff;
+}
+.count-note{margin-top:10px;font-size:12px;color:var(--ink-soft);}
+
+.tabs{display:flex;gap:8px;margin:36px 0 20px;}
+.tab-btn{
+  font-family:'IBM Plex Mono', monospace;font-size:12.5px;letter-spacing:0.05em;text-transform:uppercase;
+  padding:9px 16px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--cream);cursor:pointer;
+}
+.tab-btn.active{background:var(--cream);color:var(--ink);border-color:var(--cream);}
+
+.progress-row{display:flex;align-items:center;gap:12px;margin-bottom:22px;}
+.progress-bar{flex:1;height:6px;background:var(--paper-dim);border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--green);width:0%;transition:width .3s;}
+.progress-label{font-family:'IBM Plex Mono', monospace;font-size:12px;color:#9AA5A8;white-space:nowrap;}
+
+.chapter{
+  background:var(--paper);color:var(--ink);border-radius:6px;padding:14px 16px;margin-bottom:10px;
+}
+.chapter-top{display:flex;align-items:center;gap:12px;}
+.chapter-check{
+  width:20px;height:20px;border:1.5px solid #8A9497;border-radius:4px;flex-shrink:0;cursor:pointer;position:relative;background:#fff;
+}
+.chapter-check.done{background:var(--green);border-color:var(--green);}
+.chapter-check.done::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(40deg);}
+.chapter-name{
+  flex:1;font-family:'Fraunces', serif;font-size:16px;font-weight:500;border:none;background:transparent;color:var(--ink);
+  outline:none;padding:2px 4px;border-radius:3px;
+}
+.chapter-name.done-text{text-decoration:line-through;color:#8A9497;}
+.chapter-name:focus{background:#fff;}
+.chapter-del{
+  font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--red);background:transparent;border:none;cursor:pointer;
+  letter-spacing:0.05em;text-transform:uppercase;
+}
+.chapter-links{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;}
+.link-field{display:flex;flex-direction:column;gap:3px;}
+.link-field label{font-family:'IBM Plex Mono', monospace;font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-soft);}
+.link-field .field-row{display:flex;gap:5px;}
+.link-field input[type="text"]{
+  flex:1;min-width:0;padding:6px 8px;border:1px solid var(--paper-dim);border-radius:4px;
+  font-family:'IBM Plex Mono', monospace;font-size:11.5px;background:#fff;
+}
+.icon-btn{
+  border:1px solid var(--paper-dim);background:#fff;border-radius:4px;padding:6px 8px;cursor:pointer;font-size:12px;flex-shrink:0;
+}
+.icon-btn:hover{background:var(--paper-dim);}
+
+.add-chapter{display:flex;gap:8px;margin-top:6px;}
+.add-chapter input{
+  flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--cream);
+  font-family:'IBM Plex Sans', sans-serif;font-size:14px;
+}
+.add-chapter input::placeholder{color:#77828566;}
+
+.save-note{margin-top:26px;font-family:'IBM Plex Mono', monospace;font-size:11.5px;color:#7A8588;text-align:center;}
+footer{padding:40px 0 0;font-family:'IBM Plex Mono', monospace;font-size:12px;color:#6B767A;text-align:center;}
+input[type="file"]{display:none;}
+
+@media (max-width:720px){
+  .dash{grid-template-columns:1fr;}
+  .chapter-links{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="top">
+    <div class="eyebrow">Case File · Medical Entrance</div>
+    <h1>NEET Prep Console</h1>
+    <p>One place for the chapterwise notes, handwritten pages, and question sets — plus a Pomodoro clock and a running countdown to exam day. Everything below is editable: add or rename chapters to match your own syllabus PDF.</p>
+  </header>
+
+  <div class="dash">
+    <div class="card">
+      <div class="tag">Focus Timer</div>
+      <h3>Pomodoro</h3>
+      <div class="pomo-phase work" id="pomoPhaseLabel">Work</div>
+      <div class="pomo-display" id="pomoDisplay">25:00</div>
+      <div class="pomo-controls">
+        <button class="btn" id="pomoToggle">Start</button>
+        <button class="btn secondary" id="pomoReset">Reset</button>
+        <button class="btn secondary" id="pomoSkip">Skip</button>
+      </div>
+      <div class="pomo-meta">
+        <span id="pomoToday">Sessions today: 0</span>
+        <span id="pomoStreak">Streak: 0 days</span>
+      </div>
+      <div class="pomo-settings">
+        <div><label>Work (min)</label><input type="number" id="setWork" min="1" max="120" value="25"></div>
+        <div><label>Break (min)</label><input type="number" id="setBreak" min="1" max="60" value="5"></div>
+        <div><label>Long break</label><input type="number" id="setLong" min="1" max="60" value="15"></div>
+        <div><label>Cycles</label><input type="number" id="setCycles" min="1" max="12" value="4"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tag">Exam Vitals</div>
+      <h3>NEET Countdown</h3>
+      <div class="count-value" id="countDays">—</div>
+      <div class="count-sub" id="countSub">days remaining</div>
+      <div class="count-row">
+        <div>
+          <label>Target exam date</label>
+          <input type="date" id="targetDate">
+        </div>
+      </div>
+      <div class="count-note" id="countNote">Set this once your target NEET cycle's date is confirmed by NTA.</div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab-btn active" data-subject="physics">Physics</button>
+    <button class="tab-btn" data-subject="chemistry">Chemistry</button>
+    <button class="tab-btn" data-subject="biology">Biology</button>
+  </div>
+
+  <div class="progress-row">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">0 / 0 chapters</div>
+  </div>
+
+  <div id="chapterList"></div>
+
+  <div class="add-chapter">
+    <input type="text" id="newChapterInput" placeholder="Add a chapter…">
+    <button class="btn" id="addChapterBtn">Add</button>
+  </div>
+
+  <div class="save-note" id="saveNote">Saved in this browser on this device — only visible to you.</div>
+
+  <footer>NEET prep console · links point to files you host elsewhere (Drive, etc.) or open files from your device for the current session only.</footer>
+</div>
+
+<script>
+// Storage: uses the browser's localStorage so it works on any website,
+// including GitHub Pages. Data stays on this device and browser.
+async function loadKey(key, fallback){
+  try{
+    const raw = localStorage.getItem('neetconsole:' + key);
+    return raw !== null ? JSON.parse(raw) : fallback;
+  }catch(e){
+    return fallback;
+  }
+}
+async function saveKey(key, value){
+  try{
+    localStorage.setItem('neetconsole:' + key, JSON.stringify(value));
+  }catch(e){
+    console.error('save failed', key, e);
+  }
+}
+
+const defaultChapters = {
+  physics: [
+    "Physical World & Measurement","Kinematics","Laws of Motion","Work, Energy and Power",
+    "System of Particles & Rotational Motion","Gravitation","Mechanical Properties of Solids & Fluids",
+    "Thermodynamics","Kinetic Theory of Gases","Oscillations and Waves","Electrostatics",
+    "Current Electricity","Magnetic Effects of Current & Magnetism","Electromagnetic Induction & AC",
+    "Electromagnetic Waves","Ray & Wave Optics","Dual Nature of Matter and Radiation",
+    "Atoms and Nuclei","Semiconductor Electronics","Experimental Skills"
+  ],
+  chemistry: [
+    "Some Basic Concepts of Chemistry","Structure of Atom","Classification of Elements & Periodicity",
+    "Chemical Bonding & Molecular Structure","States of Matter","Thermodynamics","Equilibrium",
+    "Redox Reactions","p-Block Elements","Organic Chemistry — Basic Principles","Hydrocarbons",
+    "Solutions","Electrochemistry","Chemical Kinetics","d- and f-Block Elements",
+    "Coordination Compounds","Haloalkanes and Haloarenes","Alcohols, Phenols and Ethers",
+    "Aldehydes, Ketones and Carboxylic Acids","Amines","Biomolecules"
+  ],
+  biology: [
+    "Diversity in Living World","Structural Organisation in Plants & Animals","Cell Structure and Function",
+    "Plant Physiology","Human Physiology","Reproduction in Organisms","Human Reproduction",
+    "Genetics and Evolution","Molecular Basis of Inheritance","Biotechnology: Principles & Processes",
+    "Biotechnology and its Applications","Organisms and Populations","Ecosystem",
+    "Biodiversity and Conservation","Human Health and Disease","Microbes in Human Welfare"
+  ]
+};
+
+function makeChapterObjects(names){
+  return names.map((n,i)=>({
+    id: 'ch_'+Date.now()+'_'+i+'_'+Math.random().toString(36).slice(2,6),
+    name:n, done:false, notesUrl:'', handwrittenUrl:'', questionsUrl:''
+  }));
+}
+
+let chapters = { physics:[], chemistry:[], biology:[] };
+let activeSubject = 'physics';
+
+function renderChapters(){
+  const list = document.getElementById('chapterList');
+  const subj = chapters[activeSubject];
+  list.innerHTML = '';
+  subj.forEach(ch=>{
+    const row = document.createElement('div');
+    row.className = 'chapter';
+    row.innerHTML = `
+      <div class="chapter-top">
+        <div class="chapter-check ${ch.done?'done':''}" data-id="${ch.id}"></div>
+        <input class="chapter-name ${ch.done?'done-text':''}" data-id="${ch.id}" value="${escapeHtml(ch.name)}">
+        <button class="chapter-del" data-id="${ch.id}">Remove</button>
+      </div>
+      <div class="chapter-links">
+        ${linkField('Notes', ch.id, 'notesUrl', ch.notesUrl)}
+        ${linkField('Handwritten', ch.id, 'handwrittenUrl', ch.handwrittenUrl)}
+        ${linkField('Questions', ch.id, 'questionsUrl', ch.questionsUrl)}
+      </div>
+    `;
+    list.appendChild(row);
+  });
+  updateProgress();
+  attachChapterHandlers();
+}
+
+function linkField(label, id, field, val){
+  return `
+    <div class="link-field">
+      <label>${label}</label>
+      <div class="field-row">
+        <input type="text" placeholder="paste a link…" data-id="${id}" data-field="${field}" value="${escapeHtml(val||'')}">
+        <button class="icon-btn" data-open="${id}" data-field="${field}" title="Open link">↗</button>
+        <button class="icon-btn" data-local="${id}" data-field="${field}" title="Open from device (this session only)">⇪</button>
+      </div>
+    </div>
+  `;
+}
+
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function updateProgress(){
+  const subj = chapters[activeSubject];
+  const done = subj.filter(c=>c.done).length;
+  const pct = subj.length ? Math.round((done/subj.length)*100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${done} / ${subj.length} chapters`;
+}
+
+function attachChapterHandlers(){
+  document.querySelectorAll('.chapter-check').forEach(el=>{
+    el.onclick = ()=>{
+      const id = el.dataset.id;
+      const ch = chapters[activeSubject].find(c=>c.id===id);
+      ch.done = !ch.done;
+      saveKey('chapters:'+activeSubject, chapters[activeSubject]);
+      renderChapters();
+    };
+  });
+  document.querySelectorAll('.chapter-name').forEach(el=>{
+    el.onchange = ()=>{
+      const id = el.dataset.id;
+      const ch = chapters[activeSubject].find(c=>c.id===id);
+      ch.name = el.value;
+      saveKey('chapters:'+activeSubject, chapters[activeSubject]);
+    };
+  });
+  document.querySelectorAll('.chapter-del').forEach(el=>{
+    el.onclick = ()=>{
+      const id = el.dataset.id;
+      chapters[activeSubject] = chapters[activeSubject].filter(c=>c.id!==id);
+      saveKey('chapters:'+activeSubject, chapters[activeSubject]);
+      renderChapters();
+    };
+  });
+  document.querySelectorAll('.link-field input[type="text"]').forEach(el=>{
+    el.onchange = ()=>{
+      const id = el.dataset.id, field = el.dataset.field;
+      const ch = chapters[activeSubject].find(c=>c.id===id);
+      ch[field] = el.value;
+      saveKey('chapters:'+activeSubject, chapters[activeSubject]);
+    };
+  });
+  document.querySelectorAll('[data-open]').forEach(el=>{
+    el.onclick = ()=>{
+      const id = el.dataset.open, field = el.dataset.field;
+      const ch = chapters[activeSubject].find(c=>c.id===id);
+      if(ch[field]){
+        let url = ch[field];
+        if(!/^https?:\/\//i.test(url)) url = 'https://' + url;
+        window.open(url, '_blank');
+      }
+    };
+  });
+  document.querySelectorAll('[data-local]').forEach(el=>{
+    el.onclick = ()=>{
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.pdf,image/*';
+      input.onchange = ()=>{
+        if(input.files && input.files[0]){
+          const objUrl = URL.createObjectURL(input.files[0]);
+          window.open(objUrl, '_blank');
+        }
+      };
+      input.click();
+    };
+  });
+}
+
+document.getElementById('tabs').addEventListener('click', (e)=>{
+  const btn = e.target.closest('.tab-btn');
+  if(!btn) return;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  activeSubject = btn.dataset.subject;
+  renderChapters();
+});
+
+document.getElementById('addChapterBtn').addEventListener('click', addChapter);
+document.getElementById('newChapterInput').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') addChapter();
+});
+function addChapter(){
+  const input = document.getElementById('newChapterInput');
+  const name = input.value.trim();
+  if(!name) return;
+  chapters[activeSubject].push({
+    id: 'ch_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
+    name, done:false, notesUrl:'', handwrittenUrl:'', questionsUrl:''
+  });
+  input.value = '';
+  saveKey('chapters:'+activeSubject, chapters[activeSubject]);
+  renderChapters();
+}
+
+let settings = { targetDate: '2027-05-02', pomoWork:25, pomoBreak:5, pomoLong:15, pomoCycles:4, sessionsToday:0, streak:0, lastSessionDay:null };
+
+function renderCountdown(){
+  const target = new Date(settings.targetDate + 'T00:00:00');
+  const now = new Date();
+  const diffMs = target - now;
+  const days = Math.ceil(diffMs / (1000*60*60*24));
+  const el = document.getElementById('countDays');
+  const sub = document.getElementById('countSub');
+  if(diffMs <= 0){
+    el.textContent = '—';
+    sub.textContent = 'target date has passed — update it above';
+  } else {
+    el.textContent = days;
+    sub.textContent = days === 1 ? 'day remaining' : 'days remaining';
+  }
+  document.getElementById('targetDate').value = settings.targetDate;
+}
+document.getElementById('targetDate').addEventListener('change', (e)=>{
+  settings.targetDate = e.target.value;
+  saveKey('settings', settings);
+  renderCountdown();
+});
+
+let pomoState = { phase: 'work', secondsLeft: 25*60, running: false, cycleCount: 0, timerId: null };
+
+function phaseLength(phase){
+  if(phase === 'work') return settings.pomoWork*60;
+  if(phase === 'short_break') return settings.pomoBreak*60;
+  return settings.pomoLong*60;
+}
+function phaseLabel(phase){
+  return phase === 'work' ? 'Work' : phase === 'short_break' ? 'Break' : 'Long Break';
+}
+function renderPomo(){
+  const m = Math.floor(pomoState.secondsLeft/60).toString().padStart(2,'0');
+  const s = (pomoState.secondsLeft%60).toString().padStart(2,'0');
+  document.getElementById('pomoDisplay').textContent = `${m}:${s}`;
+  const lbl = document.getElementById('pomoPhaseLabel');
+  lbl.textContent = phaseLabel(pomoState.phase);
+  lbl.className = 'pomo-phase ' + pomoState.phase;
+  document.getElementById('pomoToggle').textContent = pomoState.running ? 'Pause' : 'Start';
+  document.getElementById('pomoToday').textContent = `Sessions today: ${settings.sessionsToday}`;
+  document.getElementById('pomoStreak').textContent = `Streak: ${settings.streak} day${settings.streak===1?'':'s'}`;
+}
+
+function beep(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.frequency.value = 660;
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.25);
+  }catch(e){}
+}
+
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function yesterdayStr(){
+  const d = new Date(); d.setDate(d.getDate()-1);
+  return d.toISOString().slice(0,10);
+}
+
+function tick(){
+  pomoState.secondsLeft--;
+  if(pomoState.secondsLeft <= 0){
+    beep();
+    if(pomoState.phase === 'work'){
+      pomoState.cycleCount++;
+      const today = todayStr();
+      if(settings.lastSessionDay !== today){
+        settings.streak = settings.lastSessionDay === yesterdayStr() ? settings.streak+1 : 1;
+        settings.lastSessionDay = today;
+        settings.sessionsToday = 0;
+      }
+      settings.sessionsToday++;
+      pomoState.phase = (pomoState.cycleCount % settings.pomoCycles === 0) ? 'long_break' : 'short_break';
+    } else {
+      pomoState.phase = 'work';
+    }
+    pomoState.secondsLeft = phaseLength(pomoState.phase);
+    saveKey('settings', settings);
+  }
+  renderPomo();
+}
+
+document.getElementById('pomoToggle').addEventListener('click', ()=>{
+  pomoState.running = !pomoState.running;
+  if(pomoState.running){
+    pomoState.timerId = setInterval(tick, 1000);
+  } else {
+    clearInterval(pomoState.timerId);
+  }
+  renderPomo();
+});
+document.getElementById('pomoReset').addEventListener('click', ()=>{
+  clearInterval(pomoState.timerId);
+  pomoState.running = false;
+  pomoState.phase = 'work';
+  pomoState.secondsLeft = phaseLength('work');
+  renderPomo();
+});
+document.getElementById('pomoSkip').addEventListener('click', ()=>{
+  pomoState.secondsLeft = 1;
+  if(!pomoState.running) tick();
+});
+
+['setWork','setBreak','setLong','setCycles'].forEach(id=>{
+  document.getElementById(id).addEventListener('change', ()=>{
+    settings.pomoWork = parseInt(document.getElementById('setWork').value) || 25;
+    settings.pomoBreak = parseInt(document.getElementById('setBreak').value) || 5;
+    settings.pomoLong = parseInt(document.getElementById('setLong').value) || 15;
+    settings.pomoCycles = parseInt(document.getElementById('setCycles').value) || 4;
+    if(!pomoState.running){
+      pomoState.secondsLeft = phaseLength(pomoState.phase);
+      renderPomo();
+    }
+    saveKey('settings', settings);
+  });
+});
+
+async function init(){
+  const loadedSettings = await loadKey('settings', null);
+  if(loadedSettings) settings = Object.assign(settings, loadedSettings);
+
+  document.getElementById('setWork').value = settings.pomoWork;
+  document.getElementById('setBreak').value = settings.pomoBreak;
+  document.getElementById('setLong').value = settings.pomoLong;
+  document.getElementById('setCycles').value = settings.pomoCycles;
+  pomoState.secondsLeft = phaseLength('work');
+
+  for(const subj of ['physics','chemistry','biology']){
+    const loaded = await loadKey('chapters:'+subj, null);
+    chapters[subj] = loaded && loaded.length ? loaded : makeChapterObjects(defaultChapters[subj]);
+    if(!loaded){ saveKey('chapters:'+subj, chapters[subj]); }
+  }
+
+  renderCountdown();
+  renderPomo();
+  renderChapters();
+  setInterval(renderCountdown, 60000);
+}
+init();
+</script>
+
+</body>
+</html>
